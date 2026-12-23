@@ -12,7 +12,7 @@ def _api_session() -> requests.Session:
         total=3,
         backoff_factor=1,
         status_forcelist=[502, 503, 504],
-        allowed_methods=["GET", "POST"],
+        allowed_methods=["GET", "POST", "PUT", "DELETE"],
     )
     adapter = HTTPAdapter(max_retries=retry)
     session = requests.Session()
@@ -55,3 +55,24 @@ def test_create_post_returns_201():
     assert created["title"] == payload["title"]
     assert created["userId"] == payload["userId"]
     assert "id" in created
+
+
+@pytest.mark.api
+def test_update_post_returns_200():
+    payload = {"title": "Updated QA Title"}
+    resp = api.put("https://dummyjson.com/posts/1", json=payload, timeout=15)
+    assert resp.status_code == 200
+
+    updated = resp.json()
+    assert updated["id"] == 1
+    assert updated["title"] == payload["title"]
+
+
+@pytest.mark.api
+def test_delete_post_returns_200():
+    resp = api.delete("https://dummyjson.com/posts/1", timeout=15)
+    assert resp.status_code == 200
+
+    deleted = resp.json()
+    assert deleted["id"] == 1
+    assert deleted["isDeleted"] is True
