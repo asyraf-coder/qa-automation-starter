@@ -48,7 +48,7 @@ def test_get_missing_user_returns_404():
 @pytest.mark.api
 def test_create_post_returns_201():
     payload = {"title": "QA Automation", "body": "Testing POST request", "userId": 1}
-    resp = api.post(f"{BASE_URL}/posts", json=payload, timeout=15)
+    resp = api.post("https://dummyjson.com/posts/add", json=payload, timeout=15)
     assert resp.status_code == 201
 
     created = resp.json()
